@@ -72,8 +72,14 @@
         else el("rect", { x: X(0), y: Y(1), width: Math.max(0, X(q1) - X(0)), height: Math.max(0, topY - Y(1)), fill: "#c81e1e", "fill-opacity": 0.2 }, svg);
         if (pi2 >= 0) el("rect", { x: X(q1), y: topY, width: Math.max(0, X(Q) - X(q1)), height: Math.max(0, Y(1) - topY), fill: "#c2521c", "fill-opacity": 0.2, stroke: "#c2521c", "stroke-width": 1 }, svg);
         else el("rect", { x: X(q1), y: Y(1), width: Math.max(0, X(Q) - X(q1)), height: Math.max(0, topY - Y(1)), fill: "#c81e1e", "fill-opacity": 0.2 }, svg);
-        if (q1 > 0.45 && P > 1.6) el("text", { x: (X(0) + X(q1)) / 2, y: (topY + Y(1)) / 2 + 4, "text-anchor": "middle", "font-size": 11.5, fill: "#0b4ea2", "font-weight": 700 }, svg, "π₁=" + fmt(pi1, 1));
-        if (q2 > 0.45 && P > 1.6) el("text", { x: (X(q1) + X(Q)) / 2, y: (topY + Y(1)) / 2 + 4, "text-anchor": "middle", "font-size": 11.5, fill: "#9a3f14", "font-weight": 700 }, svg, "π₂=" + fmt(pi2, 1));
+        if (q1 > 0.9 && P > 2.3) {
+          el("text", { x: (X(0) + X(q1)) / 2, y: (topY + Y(1)) / 2 - 6, "text-anchor": "middle", "font-size": 12, fill: "#0b4ea2", "font-weight": 700 }, svg, `q₁=${fmt(q1, 1)}`);
+          el("text", { x: (X(0) + X(q1)) / 2, y: (topY + Y(1)) / 2 + 13, "text-anchor": "middle", "font-size": 12.5, fill: "#0b4ea2", "font-weight": 700 }, svg, `π₁=${fmt(pi1, 2)}`);
+        }
+        if (q2 > 0.9 && P > 2.3) {
+          el("text", { x: (X(q1) + X(Q)) / 2, y: (topY + Y(1)) / 2 - 6, "text-anchor": "middle", "font-size": 12, fill: "#9a3f14", "font-weight": 700 }, svg, `q₂=${fmt(q2, 1)}`);
+          el("text", { x: (X(q1) + X(Q)) / 2, y: (topY + Y(1)) / 2 + 13, "text-anchor": "middle", "font-size": 12.5, fill: "#9a3f14", "font-weight": 700 }, svg, `π₂=${fmt(pi2, 2)}`);
+        }
       }
 
       el("line", { x1: X(Q), y1: Y(0), x2: X(Q), y2: Y(P), stroke: "#7c3aed", "stroke-dasharray": "4 3" }, svg);
@@ -81,9 +87,9 @@
       el("circle", { cx: X(Q), cy: Y(P), r: 6.5, fill: "#7c3aed", stroke: "#fff", "stroke-width": 2 }, svg);
       el("text", { x: Math.min(X(Q) + 9, W - 75), y: Math.max(Y(P) - 10, 20), "font-size": 12, fill: "#7c3aed", "font-weight": 700 }, svg, `Q=${fmt(Q, 1)}, P=${fmt(P, 2)}`);
 
-      el("rect", { x: X(0), y: Y(0) + 8, width: Math.max(0, X(q1) - X(0)), height: 13, fill: "#0b64c8", rx: 2 }, svg);
-      el("rect", { x: X(q1), y: Y(0) + 8, width: Math.max(0, X(Q) - X(q1)), height: 13, fill: "#c2521c", rx: 2 }, svg);
-      if (Q < 0.05) el("text", { x: X(0) + 4, y: Y(0) + 19, "font-size": 11, fill: "#64748b" }, svg, "两家都没生产");
+      if (q1 < 10.95) {
+        el("line", { x1: X(q1), y1: Y(P), x2: X(q1), y2: Y(1), stroke: "#ffffff", "stroke-width": 2.5, "stroke-dasharray": "3 3", opacity: 0.95, "pointer-events": "none" }, svg);
+      }
 
       const br1 = Math.max(0, (9 - q2) / 2);
       const box = $("dmd-verdict");
@@ -102,6 +108,20 @@
     }
     q1s.addEventListener("input", update);
     q2s.addEventListener("input", update);
+    let dragging = false;
+    function dragQ1(evt) {
+      const p = svgPoint(svg, evt);
+      const q2 = +q2s.value;
+      const qTotal = ((p.x - m.l) / (W - m.l - m.r)) * 11;
+      const q1 = Math.max(0, Math.min(9, Math.round((qTotal - q2) * 10) / 10));
+      q1s.value = q1;
+      update();
+    }
+    svg.style.cursor = "ew-resize";
+    svg.addEventListener("pointerdown", (e) => { dragging = true; svg.setPointerCapture(e.pointerId); dragQ1(e); });
+    svg.addEventListener("pointermove", (e) => { if (dragging) dragQ1(e); });
+    svg.addEventListener("pointerup", () => { dragging = false; });
+    svg.addEventListener("pointercancel", () => { dragging = false; });
     document.querySelectorAll("[data-dmd]").forEach((b) => b.addEventListener("click", () => {
       const [a, c] = b.getAttribute("data-dmd").split(",").map(Number);
       q1s.value = a; q2s.value = c; update();

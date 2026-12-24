@@ -27,8 +27,8 @@ WIDGETS["demand"] = f'''
   <div class="widget-body">
     <div class="w-grid">
       <div class="svg-box">
-        <svg id="dmd-svg" viewBox="0 0 520 360" role="img" aria-label="反需求函数与产量互动图"></svg>
-        <div class="svg-note">蓝段 = 企业 1 的产量 q₁，橙段 = 企业 2 的产量 q₂；两段首尾相接的总长度就是总产量 Q，在需求曲线上「撞」出价格 P。</div>
+        <svg id="dmd-svg" viewBox="0 0 520 360" role="img" aria-label="反需求函数与产量互动图" style="cursor:ew-resize;touch-action:none"></svg>
+        <div class="svg-note">蓝块宽度 = q₁、橙块宽度 = q₂，总宽 Q 在需求曲线上定出价格 P；蓝块和橙块的面积就是各自利润。<b>直接在图上左右拖动蓝/橙区域也能改 q₁</b>（q₂ 不动）。</div>
       </div>
       <div class="controls">
         <div class="ctrl-row"><label for="dmd-q1">企业1产量 q₁</label><input type="range" id="dmd-q1" min="0" max="9" step="0.1" value="3"><span class="ctrl-val" id="dmd-q1-v">3</span></div>
