@@ -62,9 +62,9 @@
       const ax = frameAxes(svg, m, W, H, 11, 11, [0, 2, 4, 6, 8, 10], [0, 2, 4, 6, 8, 10], "Q（两家产量之和）", "P（市场价格）");
       const { X, Y } = ax;
       el("line", { x1: X(0), y1: Y(10), x2: X(10), y2: Y(0), stroke: "#0b64c8", "stroke-width": 3 }, svg);
-      el("text", { x: X(7.3), y: Y(4.2), "font-size": 12, fill: "#0b64c8", "font-weight": 600 }, svg, "需求 P = 10 − Q");
+      el("text", { x: X(0.2), y: Y(9.85), "font-size": 12, fill: "#0b64c8", "font-weight": 600 }, svg, "需求 P = 10 − Q");
       el("line", { x1: m.l, y1: Y(1), x2: W - m.r, y2: Y(1), stroke: "#c2521c", "stroke-dasharray": "5 4", "stroke-width": 1.3 }, svg);
-      el("text", { x: W - m.r - 4, y: Y(1) - 6, "text-anchor": "end", "font-size": 11, fill: "#c2521c" }, svg, "边际成本 c = 1");
+      el("text", { x: m.l + 6, y: Y(1) - 6, "font-size": 11, fill: "#c2521c" }, svg, "边际成本 c = 1");
 
       const topY = Y(P), baseY = Y(Math.min(1, P));
       if (Q > 0) {
@@ -162,9 +162,9 @@
 
       el("line", { x1: X(q1), y1: Y(Math.max(0, pi)), x2: X(q1), y2: Y(pi), stroke: "#c81e1e", "stroke-dasharray": "3 3" }, g);
       el("circle", { cx: X(br), cy: Y(peakPi), r: 6.5, fill: "#1a7f37", stroke: "#fff", "stroke-width": 2 }, g);
-      el("text", { x: Math.min(X(br) + 9, W - 140), y: Math.max(Y(peakPi) - 10, 20), "font-size": 12, fill: "#1a7f37", "font-weight": 700 }, svg, `顶点 (${fmt(br, 2)}, ${fmt(peakPi, 2)})`);
+      el("text", { x: X(br) - 10, y: Math.max(Y(peakPi) - 12, 20), "text-anchor": "end", "font-size": 12, fill: "#1a7f37", "font-weight": 700 }, svg, `顶点 (${fmt(br, 2)}, ${fmt(peakPi, 2)})`);
       el("circle", { cx: X(q1), cy: Y(pi), r: 6, fill: "#c81e1e", stroke: "#fff", "stroke-width": 2 }, g);
-      el("text", { x: Math.min(X(q1) + 9, W - 110), y: Math.min(Math.max(Y(pi) + 18, 24), H - m.b - 8), "font-size": 12, fill: "#c81e1e", "font-weight": 700 }, svg, `当前 (${fmt(q1, 2)}, ${fmt(pi, 2)})`);
+      el("text", { x: Math.min(X(q1) + 9, W - 110), y: Math.min(Math.max(Y(pi) - 12, 24), H - m.b - 8), "font-size": 12, fill: "#c81e1e", "font-weight": 700 }, svg, `当前 (${fmt(q1, 2)}, ${fmt(pi, 2)})`);
 
       const box = $("par-verdict");
       if (Math.abs(slope) <= 0.06) {
@@ -237,7 +237,7 @@
       el("line", { x1: X(0), y1: Y(st.D), x2: X(st.D / 2), y2: Y(0), stroke: "#0b64c8", "stroke-width": 3 }, svg);
       el("text", { x: X(0.25), y: Y(st.D - 0.35), "font-size": 12.5, fill: "#0b64c8", "font-weight": 700 }, svg, "R₁：q₁=(D−q₂)/2");
       el("line", { x1: X(0), y1: Y(st.D / 2), x2: X(st.D), y2: Y(0), stroke: "#c2521c", "stroke-width": 3 }, svg);
-      el("text", { x: X(st.D - 0.2), y: Y(0.25) - 6, "text-anchor": "end", "font-size": 12.5, fill: "#c2521c", "font-weight": 700 }, svg, "R₂：q₂=(D−q₁)/2");
+      el("text", { x: X(st.D * 0.72), y: Y(0.14 * st.D) - 10, "text-anchor": "middle", "font-size": 12.5, fill: "#c2521c", "font-weight": 700 }, svg, "R₂：q₂=(D−q₁)/2");
 
       if ($("rx-show-path").checked && path.length > 1) {
         const pts = path.map(([x, y]) => fmt(X(x), 1) + "," + fmt(Y(y), 1)).join(" ");
@@ -249,7 +249,7 @@
 
       const ce = st.D / 3;
       el("circle", { cx: X(ce), cy: Y(ce), r: 7, fill: "#1a7f37", stroke: "#fff", "stroke-width": 2 }, svg);
-      el("text", { x: X(ce) + 10, y: Y(ce) + 20, "font-size": 12, fill: "#1a7f37", "font-weight": 700 }, svg, `均衡 (${fmt(ce, 2)}, ${fmt(ce, 2)})`);
+      el("text", { x: X(ce) + 11, y: Y(ce) - 11, "font-size": 12, fill: "#1a7f37", "font-weight": 700 }, svg, `均衡 (${fmt(ce, 2)}, ${fmt(ce, 2)})`);
 
       const cc = st.D / 4;
       el("rect", { x: X(cc) - 5.5, y: Y(cc) - 5.5, width: 11, height: 11, fill: "#c81e1e", transform: `rotate(45 ${X(cc)} ${Y(cc)})`, opacity: 0.85 }, svg);
@@ -341,10 +341,10 @@
     function update() {
       const qc = +qcs.value;
       $("ct-qc-v").textContent = fmt(qc, 2);
-      const Pc = Math.max(0, 9 - 2 * qc);
+      const Pc = Math.max(0, 10 - 2 * qc);
       const piCoop = qc * (Pc - 1);
       const qDev = Math.max(0, (9 - qc) / 2);
-      const Pd = Math.max(0, 9 - qc - qDev);
+      const Pd = Math.max(0, 10 - qc - qDev);
       const piDev = qDev * (Pd - 1);
       const piVic = qc * (Pd - 1);
       const gain = piDev - piCoop;
@@ -434,7 +434,7 @@
       const { X, Y } = ax;
       el("line", { x1: X(0), y1: Y(10), x2: X(10), y2: Y(0), stroke: "#0b64c8", "stroke-width": 3 }, svg);
       el("line", { x1: m.l, y1: Y(1), x2: W - m.r, y2: Y(1), stroke: "#c2521c", "stroke-dasharray": "5 4", "stroke-width": 1.4 }, svg);
-      el("text", { x: W - m.r - 4, y: Y(1) - 6, "text-anchor": "end", "font-size": 11.5, fill: "#c2521c" }, svg, "边际成本 c = 1（完全竞争价格线）");
+      el("text", { x: m.l + 6, y: Y(1) - 7, "font-size": 11.5, fill: "#c2521c" }, svg, "边际成本 c = 1（完全竞争价）");
 
       el("rect", { x: X(0), y: Y(s.P), width: X(s.Q) - X(0), height: Y(1) - Y(s.P), fill: "#7c3aed", "fill-opacity": 0.14, stroke: "#7c3aed", "stroke-dasharray": "4 3" }, svg);
       el("text", { x: Math.max(X(1.2), (X(0) + X(s.Q)) / 2 - 42), y: Math.min(Y(1) - 10, (Y(s.P) + Y(1)) / 2), "font-size": 11.5, fill: "#6d28d9", "font-weight": 700 }, svg, "行业总利润面积");
@@ -443,7 +443,7 @@
         if (nn === n) return;
         const r = stats(nn);
         el("circle", { cx: X(r.Q), cy: Y(r.P), r: 6, fill: col, opacity: 0.85 }, svg);
-        el("text", { x: X(r.Q) - 6, y: Y(r.P) - 12, "text-anchor": "end", "font-size": 11.5, fill: col, "font-weight": 600 }, svg, lab);
+        el("text", { x: X(r.Q) - 10, y: Y(r.P) + 22, "text-anchor": "end", "font-size": 11.5, fill: col, "font-weight": 600 }, svg, lab);
       });
       el("circle", { cx: X(9), cy: Y(1), r: 5, fill: "#c2521c", opacity: 0.6 }, svg);
 
@@ -498,7 +498,6 @@
         el("text", { x: x(t), y: 396, "text-anchor": "middle", "font-size": 11.5, fill: t === 3 ? "#1a7f37" : "#64748b", "font-weight": t === 3 ? 700 : 400 }, svg, fmt(t));
       });
       el("text", { x: x(3), y: 18, "text-anchor": "middle", "font-size": 11.5, fill: "#1a7f37", "font-weight": 700 }, svg, "极限 q* = 3");
-      el("text", { x: (left + right) / 2, y: 420, "text-anchor": "middle", "font-size": 12.5, fill: "#334155", "font-weight": 600 }, svg, "产量 q（灰 = 原始 [0,9]，蓝 = 剩余区间，红 = 本步刚删掉的区间）");
 
       const start = Math.max(0, k - 8);
       const rows = [];

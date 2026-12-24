@@ -67,7 +67,7 @@ WIDGETS["parabola"] = f'''
       </div>
       <div class="controls">
         <div class="ctrl-row"><label for="par-q2">对手产量 q₂</label><input type="range" id="par-q2" min="0" max="9" step="0.25" value="3"><span class="ctrl-val" id="par-q2-v">3</span></div>
-        <div class="ctrl-row"><label for="par-q1">我的产量 q₁</label><input type="range" id="par-q1" min="0" max="9" step="0.05" value="4"><span class="ctrl-val" id="par-q1-v">4</span></div>
+        <div class="ctrl-row"><label for="par-q1">我的产量 q₁</label><input type="range" id="par-q1" min="0" max="9" step="any" value="4"><span class="ctrl-val" id="par-q1-v">4</span></div>
         <div class="btn-row">
           <button class="btn" data-par-q2="0">q₂=0</button>
           <button class="btn" data-par-q2="1">q₂=1</button>
@@ -107,8 +107,8 @@ WIDGETS["reaction"] = f'''
         <div class="svg-note">拖动红点 (q₁, q₂)：蓝箭头 = 企业 1 想把自己的产量调到哪里；橙箭头 = 企业 2 想调到哪里。两个箭头都消失时，就是均衡。</div>
       </div>
       <div class="controls">
-        <div class="ctrl-row"><label for="rx-q1">当前 q₁</label><input type="range" id="rx-q1" min="0" max="12" step="0.05" value="2.25"><span class="ctrl-val" id="rx-q1-v">2.25</span></div>
-        <div class="ctrl-row"><label for="rx-q2">当前 q₂</label><input type="range" id="rx-q2" min="0" max="12" step="0.05" value="2.25"><span class="ctrl-val" id="rx-q2-v">2.25</span></div>
+        <div class="ctrl-row"><label for="rx-q1">当前 q₁</label><input type="range" id="rx-q1" min="0" max="12" step="any" value="2.25"><span class="ctrl-val" id="rx-q1-v">2.25</span></div>
+        <div class="ctrl-row"><label for="rx-q2">当前 q₂</label><input type="range" id="rx-q2" min="0" max="12" step="any" value="2.25"><span class="ctrl-val" id="rx-q2-v">2.25</span></div>
         <div class="btn-row">
           <button class="btn primary" data-rx-preset="cournot">古诺均衡</button>
           <button class="btn" data-rx-preset="cartel">合谋点 (q_m/2)</button>
@@ -223,7 +223,7 @@ WIDGETS["elimination"] = f'''
     <div class="w-grid">
       <div class="svg-box">
         <svg id="elim-svg" viewBox="0 0 560 430" role="img" aria-label="区间剔除过程图"></svg>
-        <div class="svg-note">灰条 = 所有可能的产量 [0, 9]；蓝段 = 第 k 步之后还没被剔除的区间；绿色虚线 = 最终收敛点 q* = 3。</div>
+        <div class="svg-note">蓝段 = 第 k 步后剩余的产量区间；红色 = 本步刚删掉的区间；绿色虚线 = 最终收敛点 q* = 3。</div>
       </div>
       <div class="controls">
         <div class="btn-row">
