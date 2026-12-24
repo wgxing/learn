@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{TITLE}}</title>
+<style>
+{{CSS}}
+</style>
+</head>
+<body>
+<div class="progress-track"><div class="progress-bar" id="readingProgress"></div></div>
+<button class="toc-toggle" id="tocToggle" aria-label="打开目录">☰ 目录</button>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <a class="back-home" href="../index.html">← 返回课程目录</a>
+    <div class="side-kicker">Gibbons · 第 1.2.A 节</div>
+    <div class="side-title">第 5 课<br>古诺的双头垄断模型</div>
+    <nav class="toc" aria-label="本课目录">
+      {{TOC}}
+    </nav>
+    <div class="side-actions">
+      <button type="button" class="side-btn" id="printBtn">打印 / 导出 PDF</button>
+      <a class="side-btn ghost" href="../src/lesson-05-cournot.md">查看源 Markdown</a>
+    </div>
+  </aside>
+
+  <main class="main" id="main">
+    <header class="hero">
+      <div class="hero-tags">
+        <span class="tag tag-blue">第 5 课</span>
+        <span class="tag">1.2.A 古诺模型</span>
+        <span class="tag tag-green">7 个交互沙盘</span>
+        <span class="tag tag-amber">离线可用</span>
+      </div>
+      <h1>古诺的双头垄断模型</h1>
+      <p class="hero-sub">两家企业卖一模一样的产品，各自决定生产多少——为什么它们不会合谋吃独食，也不会打到零利润？</p>
+      <div class="hero-guide">
+        <span><b>读法建议：</b>每个交互沙盘都可以直接拖滑块或点按钮，先玩图、再看公式。</span>
+      </div>
+    </header>
+
+{{CONTENT}}
+
+    <footer class="lesson-footer">
+      <div class="pager">
+        <span class="pager-item disabled">← 上一课：第 4 课（待录入）</span>
+        <a class="pager-item" href="#sec-13">下一课预告：贝特兰德（价格竞争）→</a>
+      </div>
+      <p class="footer-note">源文件：Markdown（<code>src/lesson-05-cournot.md</code>） · 构建脚本自动生成，请勿直接手改本 HTML。</p>
+    </footer>
+  </main>
+</div>
+<script>
+{{JS}}
+</script>
+</body>
+</html>

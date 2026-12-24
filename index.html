@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>博弈论学习笔记 · 交互版</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f6f8fb; color: #1f2937; font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif; line-height: 1.75; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 40px 20px 64px; }
+  .hero { background: linear-gradient(135deg, #0b64c8, #1d4ed8); color: #fff; border-radius: 18px; padding: 34px 38px; box-shadow: 0 8px 28px rgba(11,100,200,.18); }
+  .hero h1 { margin: 0 0 10px; font-size: 30px; }
+  .hero p { margin: 0; opacity: .94; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; margin-top: 24px; }
+  .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 14px; padding: 22px 24px; box-shadow: 0 2px 10px rgba(15,23,42,.04); display: flex; flex-direction: column; }
+  .card.ready { border-color: #bfdbfe; }
+  .card.soon { opacity: .78; background: #fafbfc; }
+  .badge { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 999px; background: #eaf3fe; color: #0b64c8; width: fit-content; margin-bottom: 10px; }
+  .badge.gray { background: #f1f5f9; color: #64748b; }
+  .badge.green { background: #eaf7ee; color: #1a7f37; }
+  .card h2 { margin: 0 0 8px; font-size: 20px; }
+  .card p { margin: 6px 0 14px; color: #4b5563; font-size: 14.5px; }
+  .open-btn { margin-top: auto; display: inline-block; text-align: center; background: #0b64c8; color: #fff; text-decoration: none; padding: 10px 16px; border-radius: 10px; font-weight: 600; font-size: 14.5px; }
+  .open-btn:hover { background: #0953a8; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 14px; }
+  .tags span { font-size: 12px; background: #f3f6fa; border-radius: 6px; padding: 2px 8px; color: #334155; }
+  .info { margin-top: 24px; background: #fff; border: 1px solid #e5e7eb; border-radius: 14px; padding: 20px 26px; font-size: 14.5px; }
+  code { background: #f1f5f9; padding: 1px 6px; border-radius: 4px; font-family: Consolas, monospace; font-size: .92em; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <h1>博弈论学习笔记</h1>
+    <p>Gibbons《博弈论基础》精读路线 · 把静态笔记做成可以拖、可以试的交互模型</p>
+  </div>
+
+  <div class="grid">
+    <div class="card ready">
+      <span class="badge green">已上线 · 交互版</span>
+      <h2>第 5 课：古诺的双头垄断模型（1.2.A）</h2>
+      <div class="tags">
+        <span>产量沙盘</span><span>利润抛物线</span><span>反应曲线实验室</span>
+        <span>合谋偏离模拟</span><span>n 家企业推广</span><span>区间剔除动画</span><span>非对称成本</span>
+      </div>
+      <p>7 个可交互沙盘 + 全部原图对照 + 折叠式练习答案 + 自动保存进度的检查清单。</p>
+      <a class="open-btn" href="lessons/lesson-05-cournot.html">开始学习第 5 课 →</a>
+    </div>
+
+    <div class="card soon">
+      <span class="badge gray">待迁移</span>
+      <h2>第 1–4 课</h2>
+      <p>标准式与重复剔除 · 纳什均衡 · 混合战略 · 均衡的存在性。</p>
+      <p>Markdown 与原图已在本地备好，后续可按第 5 课的模板逐课生成并加到这里。</p>
+    </div>
+
+    <div class="card soon">
+      <span class="badge">下一课预告</span>
+      <h2>第 6 课：贝特兰德的双头垄断模型（1.2.B）</h2>
+      <p>同样的需求，只把战略从「产量」换成「价格」——为什么两家最后都按边际成本定价、利润归零？</p>
+    </div>
+  </div>
+
+  <div class="info">
+    <strong>阅读说明：</strong>所有网页均为零外部依赖的单文件 HTML，离线双击即可打开，也可以部署到 GitHub Pages 后在手机浏览器直接访问。
+    源稿在 <code>src/</code>，生成脚本在 <code>scripts/</code>，修改笔记后重新运行构建脚本即可同步更新网页。
+  </div>
+</div>
+</body>
+</html>
