@@ -205,6 +205,56 @@ details.answer .answer-body { padding: 0 16px 12px; border-top: 1px dashed #bbf7
   .widget { break-inside: avoid; }
 }
 
+/* 收益矩阵与课堂小测验通用样式 */
+.payoff-static { max-width: 560px; margin: 14px auto; text-align: center; font-size: 16px; }
+.payoff-static th, .payoff-static td { text-align: center; padding: 10px 16px; }
+.payoff-static td .pv1 { color: var(--blue); font-weight: 700; }
+.payoff-static td .pv2 { color: var(--orange); font-weight: 700; }
+
+.mx-wrap { overflow-x: auto; padding: 4px 0; }
+table.mx-table { border-collapse: separate; border-spacing: 6px; margin: 6px auto; background: transparent; width: auto; min-width: 280px; }
+.mx-table th, .mx-table td { border: none; text-align: center; vertical-align: middle; }
+.mx-table th.mx-corner { background: #f1f5f9; color: var(--muted); font-size: 12.5px; border-radius: 8px; padding: 8px 12px; font-weight: 600; }
+.mx-table th.mx-rh, .mx-table th.mx-ch { background: #eef2f7; color: var(--ink); font-weight: 700; padding: 9px 14px; border-radius: 8px; transition: all .18s; font-size: 14px; }
+.mx-table.clickable-head th.mx-rh, .mx-table.clickable-head th.mx-ch { cursor: pointer; border: 2px solid transparent; }
+.mx-table.clickable-head th.mx-rh:hover, .mx-table.clickable-head th.mx-ch:hover { border-color: var(--blue); background: var(--blue-soft); }
+.mx-table th.mx-sel { background: #fef3c7 !important; border-color: #f59e0b !important; color: #92400e; }
+.mx-table th.mx-sel-b { background: #dcfce7 !important; border-color: #22c55e !important; color: #166534; }
+.mx-table th.mx-gone-h { background: #fee2e2 !important; color: #991b1b !important; text-decoration: line-through; opacity: .85; }
+.mx-table td.mx-cell { background: #fff; border: 2px solid var(--line); border-radius: 10px; padding: 10px 12px; min-width: 82px; font-size: 16px; transition: all .2s; cursor: default; }
+.mx-table td.mx-cell.clickable { cursor: pointer; }
+.mx-table td.mx-cell.clickable:hover { border-color: var(--blue); box-shadow: 0 2px 8px rgba(11,100,200,.14); }
+.mx-table tr.mx-r-sel td.mx-cell { background: #fffbeb; border-color: #f59e0b; }
+.mx-table td.mx-cell.mx-c-sel { background: #ecfdf5; border-color: #22c55e; }
+.mx-table td.mx-cell.mx-compare { background: #fff7ed; border-color: #f59e0b; transform: scale(1.03); box-shadow: 0 3px 10px rgba(245,158,11,.18); }
+.mx-table td.mx-cell.mx-hit { background: #fee2e2; border-color: #ef4444; box-shadow: 0 0 0 3px rgba(239,68,68,.18); }
+.mx-table td.mx-cell.mx-win { background: #dcfce7; border-color: #22c55e; }
+.mx-table td.mx-cell.mx-eq { background: #eff6ff; border-color: #60a5fa; }
+.mx-table td.mx-gone { background: #f3f4f6; color: #9ca3af; border: 2px dashed #d1d5db; opacity: .6; font-size: 13px; }
+.mx-table td.mx-gone .pv1, .mx-table td.mx-gone .pv2 { color: #9ca3af; font-weight: 400; text-decoration: line-through; }
+.pv1 { color: var(--blue); font-weight: 700; font-family: "Cambria Math", Georgia, serif; }
+.pv2 { color: var(--orange); font-weight: 700; font-family: "Cambria Math", Georgia, serif; }
+.mx-dim .pv2 { opacity: .25; font-weight: 400; }
+.mx-dim2 .pv1 { opacity: .25; font-weight: 400; }
+.mx-cell .cell-tag { display: block; font-size: 11px; margin-top: 3px; font-weight: 600; }
+
+input.mx-num { width: 58px; font-family: Consolas, monospace; font-size: 14px; font-weight: 700; text-align: center; border: 1px solid #cbd5e1; border-radius: 6px; padding: 3px 4px; background: #f8fafc; color: var(--ink); }
+input.mx-num:focus { outline: 2px solid var(--blue); background: #fff; }
+
+.opt-grid { display: flex; flex-wrap: wrap; gap: 9px; margin: 10px 0; }
+.opt-btn { font-family: inherit; font-size: 14px; font-weight: 600; padding: 8px 16px; border-radius: 10px; border: 1.5px solid #cbd5e1; background: #fff; cursor: pointer; color: var(--ink); transition: all .15s; }
+.opt-btn:hover { border-color: var(--blue); color: var(--blue); }
+.opt-btn.correct { background: var(--green-soft); border-color: var(--green); color: var(--green); }
+.opt-btn.wrong { background: var(--red-soft); border-color: var(--red); color: var(--red); }
+
+.hist-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.hist-chip { font-size: 12px; background: #eef2ff; color: #3730a3; padding: 3px 9px; border-radius: 6px; font-weight: 600; }
+.cmp-list { list-style: none; padding: 0; margin: 8px 0; font-size: 13.5px; }
+.cmp-list li { padding: 5px 10px; border-radius: 7px; margin: 3px 0; background: #f8fafc; border-left: 3px solid #cbd5e1; font-family: "Cambria Math", Consolas, sans-serif; }
+.cmp-list li.ok { border-left-color: var(--green); background: #f0fdf4; }
+.cmp-list li.no { border-left-color: var(--red); background: #fef2f2; }
+.quiz-card { background: #fff; border: 1.5px solid #dbeafe; border-radius: 12px; padding: 14px 16px; margin-top: 10px; }
+
 </style>
 </head>
 <body>
@@ -240,17 +290,10 @@ details.answer .answer-body { padding: 0 16px 12px; border-top: 1px dashed #bbf7
 
   <main class="main" id="main">
     <header class="hero">
-      <div class="hero-tags">
-        <span class="tag tag-blue">第 5 课</span>
-        <span class="tag">1.2.A 古诺模型</span>
-        <span class="tag tag-green">7 个交互沙盘</span>
-        <span class="tag tag-amber">离线可用</span>
-      </div>
+      <div class="hero-tags"><span class="tag tag-blue">第 5 课</span><span class="tag">1.2.A 古诺模型</span><span class="tag tag-green">7 个交互沙盘</span><span class="tag tag-amber">离线可用</span></div>
       <h1>古诺的双头垄断模型</h1>
       <p class="hero-sub">两家企业卖一模一样的产品，各自决定生产多少——为什么它们不会合谋吃独食，也不会打到零利润？</p>
-      <div class="hero-guide">
-        <span><b>读法建议：</b>每个交互沙盘都可以直接拖滑块或点按钮，先玩图、再看公式。</span>
-      </div>
+      <div class="hero-guide"><span><b>读法建议：</b>每个交互沙盘都可以直接拖滑块或点按钮，先玩图、再看公式。</span></div>
     </header>
 
 <section class="lesson-sec" id="sec-00">
@@ -798,14 +841,14 @@ P<sub>m</sub> = (a + c)/2
 
     <footer class="lesson-footer">
       <div class="pager">
-        <span class="pager-item disabled">← 上一课：第 4 课（待录入）</span>
-        <a class="pager-item" href="#sec-13">下一课预告：贝特兰德（价格竞争）→</a>
+<a class="pager-item" href="lesson-04-existence.html">← 上一课：第 4 课（均衡的存在性）</a><a class="pager-item" href="#sec-13">下一课预告：贝特兰德（价格竞争）→</a>
       </div>
       <p class="footer-note">源文件：Markdown（<code>src/lesson-05-cournot.md</code>） · 构建脚本自动生成，请勿直接手改本 HTML。</p>
     </footer>
   </main>
 </div>
 <script>
+window.GT_LESSON_KEY = "gt-lesson5-checklist";
 (function () {
   "use strict";
   const NS = "http://www.w3.org/2000/svg";
@@ -1476,7 +1519,7 @@ P<sub>m</sub> = (a + c)/2
     });
 
     const checks = Array.from(document.querySelectorAll(".check-list input[type=checkbox]"));
-    const key = "gt-lesson5-checklist";
+    const key = window.GT_LESSON_KEY || "gt-lesson5-checklist";
     let saved = [];
     try { saved = JSON.parse(localStorage.getItem(key) || "[]"); } catch (e) { saved = []; }
     function refreshChecks(persist) {

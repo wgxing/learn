@@ -668,7 +668,7 @@
     });
 
     const checks = Array.from(document.querySelectorAll(".check-list input[type=checkbox]"));
-    const key = "gt-lesson5-checklist";
+    const key = window.GT_LESSON_KEY || "gt-lesson5-checklist";
     let saved = [];
     try { saved = JSON.parse(localStorage.getItem(key) || "[]"); } catch (e) { saved = []; }
     function refreshChecks(persist) {
