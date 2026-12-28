@@ -255,6 +255,36 @@ input.mx-num:focus { outline: 2px solid var(--blue); background: #fff; }
 .cmp-list li.no { border-left-color: var(--red); background: #fef2f2; }
 .quiz-card { background: #fff; border: 1.5px solid #dbeafe; border-radius: 12px; padding: 14px 16px; margin-top: 10px; }
 
+/* 术语下划线与详情弹窗 */
+.gt { border-bottom: 1.5px dashed rgba(11,100,200,.6); cursor: help; border-radius: 3px; transition: background .15s, border-color .15s; }
+.gt:hover, .gt.gt-active { background: rgba(11,100,200,.13); border-bottom-color: #0b64c8; }
+.gt:focus { outline: none; background: rgba(11,100,200,.14); }
+.formula .gt { background: rgba(255,255,255,.55); }
+.formula .gt:hover, .formula .gt.gt-active { background: #dbeafe; }
+body.no-gt-underline .gt { border-bottom-color: transparent; }
+body.no-gt-underline .gt:hover { background: rgba(11,100,200,.09); }
+
+.gt-pop { position: fixed; z-index: 9999; width: 330px; max-width: calc(100vw - 20px); background: #ffffff; border: 1px solid #bfdbfe; border-radius: 12px; box-shadow: 0 10px 32px rgba(15,23,42,.18), 0 2px 8px rgba(15,23,42,.08); padding: 12px 14px; font-size: 13.5px; line-height: 1.68; color: #1f2937; }
+.gt-pop-inner { position: relative; z-index: 1; }
+.gt-pop-t { font-weight: 700; font-size: 14.5px; color: #0b4ea2; margin-bottom: 5px; padding-bottom: 5px; border-bottom: 1px solid #eff6ff; }
+.gt-pop-b { margin-bottom: 6px; }
+.gt-pop-b code, .gt-pop-n code { font-size: 12.5px; }
+.gt-pop-ex, .gt-pop-n { border-radius: 7px; padding: 6px 9px; margin-top: 6px; font-size: 13px; line-height: 1.6; }
+.gt-pop-ex { background: #f1f7ff; color: #1e3a5f; }
+.gt-pop-n { background: #fff8eb; color: #78350f; }
+.gt-pop-tag { display: inline-block; font-size: 10.5px; font-weight: 700; background: #0b64c8; color: #fff; padding: 0 5px; border-radius: 4px; margin-right: 6px; vertical-align: 1px; }
+.gt-pop-tag.n { background: #d97706; }
+.gt-pop-arrow { position: absolute; left: var(--gt-arrow-x, 50%); bottom: -7px; width: 13px; height: 13px; background: #fff; border-right: 1px solid #bfdbfe; border-bottom: 1px solid #bfdbfe; transform: translateX(-50%) rotate(45deg); }
+.gt-pop.below .gt-pop-arrow { bottom: auto; top: -7px; transform: translateX(-50%) rotate(225deg); }
+
+.gt-toggle { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 12.5px; color: var(--ink-soft); cursor: pointer; padding: 4px 0; user-select: none; }
+.gt-toggle input { accent-color: var(--blue); cursor: pointer; }
+
+@media print {
+  .gt { border-bottom: none !important; }
+  .gt-pop { display: none !important; }
+}
+
 </style>
 </head>
 <body>
@@ -283,6 +313,7 @@ input.mx-num:focus { outline: 2px solid var(--blue); background: #fff; }
       <a href="#sec-appendix">附：本课速查</a>
     </nav>
     <div class="side-actions">
+      <label class="gt-toggle"><input type="checkbox" id="gtToggle" checked> 悬停显示术语解释</label>
       <button type="button" class="side-btn" id="printBtn">打印 / 导出 PDF</button>
       <a class="side-btn ghost" href="../src/lesson-05-cournot.md">查看源 Markdown</a>
     </div>
@@ -1562,6 +1593,208 @@ window.GT_LESSON_KEY = "gt-lesson5-checklist";
   initAsym();
   initChrome();
 })();
+
+
+function initGlossary(entries) {
+  if (!entries || !entries.length) return;
+  const byId = {};
+  entries.forEach((e) => { byId[e.id] = e; });
+
+  // 1. 浮层节点挂在 body 下，避免被卡片/滚动框 overflow 裁切
+  const pop = document.createElement("div");
+  pop.className = "gt-pop";
+  pop.setAttribute("role", "tooltip");
+  pop.innerHTML = '<div class="gt-pop-arrow"></div><div class="gt-pop-inner"></div>';
+  pop.style.display = "none";
+  document.body.appendChild(pop);
+  const inner = pop.querySelector(".gt-pop-inner");
+
+  let activeSpan = null, hideTimer = null, showTimer = null, pinned = false;
+
+  function clearTimers() { clearTimeout(hideTimer); clearTimeout(showTimer); }
+
+  function fillPop(e) {
+    let h = `<div class="gt-pop-t">${e.t}</div><div class="gt-pop-b">${e.b}</div>`;
+    if (e.ex) h += `<div class="gt-pop-ex"><span class="gt-pop-tag">代入数字</span>${e.ex}</div>`;
+    if (e.n) h += `<div class="gt-pop-n"><span class="gt-pop-tag n">注意</span>${e.n}</div>`;
+    inner.innerHTML = h;
+  }
+
+  function positionPop() {
+    if (!activeSpan) return;
+    const r = activeSpan.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > window.innerHeight) { hidePop(true); return; }
+    pop.style.visibility = "hidden";
+    pop.style.display = "block";
+    const pw = pop.offsetWidth, ph = pop.offsetHeight;
+    let top = r.top - ph - 10, below = false;
+    if (top < 8) { top = r.bottom + 10; below = true; }
+    if (top + ph > window.innerHeight - 8) {
+      // 上下都不够时贴上方屏幕内可放的位置
+      top = Math.max(8, Math.min(window.innerHeight - ph - 8, below ? r.top - ph - 10 : r.bottom + 10));
+      below = top >= r.bottom;
+    }
+    let left = r.left + r.width / 2 - pw / 2;
+    left = Math.max(8, Math.min(window.innerWidth - pw - 8, left));
+    pop.style.left = Math.round(left) + "px";
+    pop.style.top = Math.round(top) + "px";
+    pop.classList.toggle("below", below);
+    pop.style.visibility = "visible";
+    const arrowX = Math.max(16, Math.min(pw - 16, r.left + r.width / 2 - left));
+    pop.style.setProperty("--gt-arrow-x", Math.round(arrowX) + "px");
+  }
+
+  function showPop(span) {
+    clearTimers();
+    const key = span.getAttribute("data-gt");
+    const e = byId[key];
+    if (!e) return;
+    if (activeSpan && activeSpan !== span) activeSpan.classList.remove("gt-active");
+    activeSpan = span;
+    span.classList.add("gt-active");
+    fillPop(e);
+    positionPop();
+  }
+
+  function hidePop(force) {
+    clearTimers();
+    if (pinned && !force) return;
+    if (activeSpan) activeSpan.classList.remove("gt-active");
+    pop.style.display = "none";
+    activeSpan = null;
+    pinned = false;
+  }
+
+  function scheduleHide() {
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(() => hidePop(false), 220);
+  }
+
+  pop.addEventListener("mouseenter", clearTimers);
+  pop.addEventListener("mouseleave", scheduleHide);
+  window.addEventListener("scroll", () => { if (activeSpan) positionPop(); }, { passive: true, capture: true });
+  window.addEventListener("resize", () => { if (activeSpan) positionPop(); });
+  document.addEventListener("keydown", (ev) => { if (ev.key === "Escape") hidePop(true); });
+  document.addEventListener("click", (ev) => {
+    if (!activeSpan) return;
+    if (ev.target.closest(".gt-pop")) return;
+    if (ev.target.closest(".gt") === activeSpan) return;
+    hidePop(true);
+  });
+
+  // 2. 收集每个文本块内所有不重叠的术语区间（用 Range 从右往左包裹，跨 <sub> 也能包）
+  const entriesCompiled = entries.map((e) => ({ ...e, rx: new RegExp(e.p, "g") })).sort((a, b) => b.pri - a.pri);
+  let count = 0;
+
+  function wrapInBlock(block) {
+    const walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT, {
+      acceptNode(n) {
+        if (!n.nodeValue || !n.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+        const p = n.parentElement;
+        if (!p) return NodeFilter.FILTER_REJECT;
+        if (p.closest("code, a, script, style, .gt")) return NodeFilter.FILTER_REJECT;
+        if (p.closest("p, li, blockquote, .formula") !== block) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    const nodes = [];
+    let nd;
+    while ((nd = walker.nextNode())) nodes.push(nd);
+    if (!nodes.length) return;
+
+    let plain = "";
+    const startMap = []; // 每个纯文本下标对应的 {node, offset}
+    for (const t of nodes) {
+      const v = t.nodeValue;
+      for (let i = 0; i < v.length; i++) startMap.push({ node: t, offset: i });
+      plain += v;
+    }
+
+    const taken = []; // [start, end)
+    const ranges = [];
+    for (const ent of entriesCompiled) {
+      ent.rx.lastIndex = 0;
+      let m;
+      while ((m = ent.rx.exec(plain)) !== null) {
+        const s = m.index, e2 = m.index + m[0].length;
+        if (e2 === s) { ent.rx.lastIndex++; continue; }
+        const overlap = taken.some(([ts, te]) => s < te && e2 > ts);
+        if (overlap) continue;
+        taken.push([s, e2]);
+        ranges.push({ s, e: e2, ent });
+      }
+    }
+    ranges.sort((a, b) => b.s - a.s); // 从右往左处理，前面文本节点引用不受影响
+
+    for (const r of ranges) {
+      try {
+        const st = startMap[r.s], en = startMap[r.e - 1];
+        if (!st || !en) continue;
+        const range = document.createRange();
+        range.setStart(st.node, st.offset);
+        range.setEnd(en.node, en.offset + 1);
+        const span = document.createElement("span");
+        span.className = "gt";
+        span.tabIndex = 0;
+        span.setAttribute("data-gt", r.ent.id);
+        const frag = range.extractContents();
+        span.appendChild(frag);
+        range.insertNode(span);
+
+        span.addEventListener("mouseenter", () => { if (window.matchMedia("(hover: hover)").matches) { clearTimers(); showTimer = setTimeout(() => showPop(span), 110); } });
+        span.addEventListener("mouseleave", () => { clearTimeout(showTimer); scheduleHide(); });
+        span.addEventListener("focus", () => showPop(span));
+        span.addEventListener("blur", () => { if (!pinned) scheduleHide(); });
+        span.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          if (pinned && activeSpan === span) { hidePop(true); }
+          else { showPop(span); pinned = true; }
+        });
+        span.addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); span.click(); } });
+        count++;
+      } catch (err) { /* 单个跨节点异常不影响其他术语 */ }
+    }
+  }
+
+  const seen = new Set();
+  document.querySelectorAll(".lesson-sec").forEach((sec) => {
+    sec.querySelectorAll("p, li, blockquote, .formula").forEach((el) => {
+      if (el.closest(".widget") || el.closest("code, script, style")) return;
+      if (seen.has(el)) return;
+      seen.add(el);
+      wrapInBlock(el);
+    });
+  });
+
+  // 3. 顶部图例提示 + 侧栏开关（记忆用户偏好）
+  const guide = document.querySelector(".hero-guide");
+  if (guide) {
+    const d = document.createElement("div");
+    d.style.cssText = "margin-top:6px;font-size:12.5px;opacity:.95";
+    d.textContent = "小提示：正文中带蓝色虚线下划线的变量/函数（共 " + count + " 处），鼠标悬停（手机点一下）即可查看解释。";
+    guide.appendChild(d);
+  }
+  const toggle = document.getElementById("gtToggle");
+  const PREF_KEY = "gt-pref-underline";
+  let enabled = true;
+  try { enabled = localStorage.getItem(PREF_KEY) !== "off"; } catch (e) {}
+  function applyPref() {
+    document.body.classList.toggle("no-gt-underline", !enabled);
+    if (!enabled) hidePop(true);
+  }
+  if (toggle) {
+    toggle.checked = enabled;
+    applyPref();
+    toggle.addEventListener("change", () => {
+      enabled = toggle.checked;
+      try { localStorage.setItem(PREF_KEY, enabled ? "on" : "off"); } catch (e) {}
+      applyPref();
+    });
+  }
+  window.__gtDebug = { count, pop, hide: () => hidePop(true) };
+}
+
+initGlossary([{"p": "P\\s*\\(\\s*Q\\s*\\)", "pri": 110, "t": "P(Q) · 反需求函数（市场价格）", "b": "给定市场<b>总产量 Q</b> 时，市场能出到的价格。叫「反」需求函数是因为它把通常的 Q = a − P 反过来写：不是先定价问销量，而是先定产量问价格。", "ex": "a = 10 时：Q = 6 → P(6) = 10 − 6 = 4；当 Q ≥ 10 时 P(Q) = 0。", "n": "括号里是 Q（两家产量之和），不是 q₁ 或 q₂ 单家产量。", "id": "g0"}, {"p": "C\\s*i\\s*\\(\\s*q\\s*i\\s*\\)", "pri": 109, "t": "Cᵢ(qᵢ) · 企业 i 的总成本函数", "b": "第 i 家企业生产 qᵢ 件产品所花费的总成本。下标 i 表示「第 i 家企业」（i = 1 或 2）。", "ex": "成本函数 Cᵢ(qᵢ) = c × qᵢ：没有固定成本，每多造一件就固定多花 c 元（边际成本恒为 c）。", "n": "因为每多造一件固定多花 c 元（无固定成本、规模报酬不变），所以边际成本 = 平均成本 = c。", "id": "g1"}, {"p": "π\\s*i\\s*\\(\\s*q\\s*i\\s*,\\s*q\\s*j\\s*\\)", "pri": 108, "t": "πᵢ(qᵢ, qⱼ) · 企业 i 的利润函数", "b": "企业 i 的净利润，同时取决于<b>自己的产量 qᵢ</b> 和<b>对手的产量 qⱼ</b>（因为对手产量会影响市场价格）。核心公式：πᵢ = qᵢ × [a − (qᵢ + qⱼ) − c]。", "ex": "代入 q₁ = 3, q₂ = 3, a = 10, c = 1：π₁ = 3 × [10 − 6 − 1] = 9。", "n": "博弈中每个玩家的收益取决于双方战略组合——这正是利润要写成两个变量函数的原因。", "id": "g2"}, {"p": "R\\s*1\\s*\\(\\s*q\\s*2\\s*\\)", "pri": 106, "t": "R₁(q₂) · 企业 1 的反应函数", "b": "给定企业 2 生产 q₂ 时，企业 1 的最优产量（使利润 π₁ 最大的 q₁）。由对 q₁ 求导并令导数为 0 推出：R₁(q₂) = (a − c − q₂)/2。", "ex": "a = 10, c = 1 时 R₁(q₂) = (9 − q₂)/2：q₂ = 0 → 4.5；q₂ = 3 → 3；q₂ = 9 → 0。", "n": "规律是「对手多产 1 件，我最优少产 0.5 件」——斜率为 −1/2，所以反应曲线向下倾斜。", "id": "g3"}, {"p": "R\\s*2\\s*\\(\\s*q\\s*1\\s*\\)", "pri": 105, "t": "R₂(q₁) · 企业 2 的反应函数", "b": "给定企业 1 生产 q₁ 时，企业 2 的最优产量：R₂(q₁) = (a − c − q₁)/2。与 R₁ 完全对称，只是把下标 1 和 2 互换。", "ex": "q₁ = 3 时 R₂(3) = 3；q₁ = 0 时 R₂(0) = 4.5（企业 1 不产，企业 2 独占市场按垄断产量生产）。", "n": "古诺均衡就是联立 R₁ 和 R₂ 两个方程的公共解（两条反应曲线的交点）。", "id": "g4"}, {"p": "a\\s*[−\\-]\\s*c", "pri": 96, "t": "a − c · 最大单件毛利空间（净需求高）", "b": "消费者最高愿付价 a 减去单位成本 c，代表第一件产品最多能赚多少毛利。整个模型的所有均衡公式几乎都由它决定。", "ex": "a = 10, c = 1 时 a − c = 9：古诺每家产量 (a−c)/3 = 3，垄断总产量 (a−c)/2 = 4.5。", "n": "题目里所有公式只依赖差值 (a−c)，不单独依赖 a 或 c 的具体大小——把成本和需求同减 1，古诺均衡完全不变。", "id": "g5"}, {"p": "(?<![A-Za-z0-9])q\\s*1\\s*\\*", "pri": 92, "t": "q₁* · 古诺均衡时企业 1 的产量", "b": "星号 * 在博弈论里表示「均衡值」。q₁* 是两家达到纳什均衡时企业 1 的产量，等于 (a − c)/3。", "ex": "a = 10, c = 1 时 q₁* = 9/3 = 3。", "n": "星号加在谁身上，谁就是「均衡时的值」，用来和普通变量 q₁ 区分。", "id": "g6"}, {"p": "(?<![A-Za-z0-9])q\\s*2\\s*\\*", "pri": 91, "t": "q₂* · 古诺均衡时企业 2 的产量", "b": "两家达到纳什均衡时企业 2 的均衡产量。因为两家成本相同（模型对称），均衡时两家产量相等：q₂* = q₁* = (a−c)/3。", "ex": "对称情形 q₂* = 3；非对称成本（练习 2）时 q₂* = (a − 2c₂ + c₁)/3。", "n": "对称均衡 q₁* = q₂* 是推导出来的结果，不是一开始的假设。", "id": "g7"}, {"p": "(?<![A-Za-z0-9])Q\\s*\\*", "pri": 90, "t": "Q* · 古诺均衡总产量", "b": "均衡时两家产量相加得到的行业总产量：Q* = q₁* + q₂* = 2(a − c)/3。", "ex": "a = 10, c = 1 时 Q* = 6（两家各产 3），市场价 P* = 10 − 6 = 4。", "n": "Q* 夹在垄断总量 4.5 与完全竞争总量 9 之间。", "id": "g8"}, {"p": "(?<![A-Za-z0-9])P\\s*\\*", "pri": 89, "t": "P* · 古诺均衡市场价格", "b": "把均衡总产量 Q* 代入反需求函数得到的价格：P* = a − 2(a−c)/3 = (a + 2c)/3。", "ex": "a = 10, c = 1 时 P* = (10 + 2)/3 = 4。每家单件毛利是 P* − c = 3。", "n": "价格 P* 高于成本 c，所以每家都还有正利润，不像贝特兰德或完全竞争那样利润归零。", "id": "g9"}, {"p": "(?<![A-Za-z0-9])q\\s*\\*", "pri": 88, "t": "q* · 对称均衡下每家的产量", "b": "两家对称时 q₁* = q₂*，简写为 q*。古诺模型里 q* = (a − c)/3。", "ex": "q* = 3 时，验证企业 1 最优反应：(9 − 3)/2 = 3，恰好还是自己，所以谁都不想改。", "n": "检验均衡的一个快捷办法：把对手 q* 代进你的反应函数 R₁，看算出来是不是还等于 q*。", "id": "g10"}, {"p": "(?<![A-Za-z0-9])π\\s*1(?![A-Za-z0-9])", "pri": 85, "t": "π₁ · 企业 1 的利润", "b": "企业 1 赚到的总利润（收益减去成本），数值上等于每格产量 q₁ 乘以单件毛利 (P − c)。", "ex": "q₁ = 3, P = 4, c = 1 时 π₁ = 3 × (4 − 1) = 9。交互 1 里蓝色矩形的面积就是 π₁。", "n": "π 是希腊字母 pi，在经济学里约定俗成代表利润（profit）。", "id": "g11"}, {"p": "(?<![A-Za-z0-9])π\\s*2(?![A-Za-z0-9])", "pri": 84, "t": "π₂ · 企业 2 的利润", "b": "企业 2 赚到的总利润：π₂ = q₂ × [P(Q) − c]。", "ex": "q₁ = 4, q₂ = 3 时 Q = 7、P = 3，π₁ = 8，π₂ = 3 × (3 − 1) = 6——企业 1 多产反而害两家一起少赚。", "n": "甲（企业 1）关心的是 π₁，决策时不会把 π₂ 算进自己的目标里。", "id": "g12"}, {"p": "(?<![A-Za-z0-9])π\\s*i(?![A-Za-z0-9(])", "pri": 80, "t": "πᵢ · 企业 i 的利润（通称）", "b": "用下标 i 泛指某一家企业的利润：i = 1 时指 π₁，i = 2 时指 π₂。", "ex": "每家古诺均衡利润通式 π* = (a − c)²/9。", "n": "阅读带 i 和 j 的式子时，记住「i 是自己，j 是另一家对手」。", "id": "g13"}, {"p": "(?<![A-Za-z0-9])q\\s*1(?![A-Za-z0-9*])", "pri": 75, "t": "q₁ · 企业 1 选择的产量", "b": "企业 1 的战略变量：自己决定生产多少件产品（连续变量，可以是小数）。q 来自英文 quantity（数量/产量）。", "ex": "q₁ = 1.5 表示企业 1 生产 1.5 单位。", "n": "求企业 1 的最优反应时，q₁ 是变量，对手产量 q₂ 视为给定常数（对 q₁ 求导）。", "id": "g14"}, {"p": "(?<![A-Za-z0-9])q\\s*2(?![A-Za-z0-9*])", "pri": 75, "t": "q₂ · 企业 2 选择的产量", "b": "企业 2 的战略变量：企业 2 自己决定的生产数量。", "ex": "q₂ 越大，市场价格 P = a − q₁ − q₂ 越低，会压缩企业 1 的利润。", "n": "推 R₁(q₂) 时把 q₂ 当常数；解均衡时 q₂ 又是未知数——分清「给定」和「联立求解」两种语境。", "id": "g15"}, {"p": "(?<![A-Za-z0-9])q\\s*i(?![A-Za-z0-9(])", "pri": 72, "t": "qᵢ · 企业 i 的产量（带下标的泛指写法）", "b": "用下标 i 表示「某一家企业」自己的产量：当 i = 1 时就是 q₁（企业 1 产量），当 i = 2 时就是 q₂。常和 j 配对出现，i 指当前讨论的主角企业。", "ex": "成本 Cᵢ(qᵢ) = c × qᵢ 读作：「企业 i 生产 qᵢ 件，每件成本 c，总成本就是 c 乘 qᵢ」。", "n": "小写 qᵢ 是单家企业的产量；大写 Q 是两家加起来的总产量 Q = q₁ + q₂。", "id": "g16"}, {"p": "(?<![A-Za-z0-9])q\\s*j(?![A-Za-z0-9(])", "pri": 71, "t": "qⱼ · 对手企业 j 的产量（「另一家」）", "b": "j 表示「除 i 之外的另一家企业」：在双头垄断里 i = 1 则 j = 2（j 是对手），i = 2 则 j = 1。利润函数 πᵢ(qᵢ, qⱼ) 里的 qⱼ 就是对手定的产量。", "ex": "πᵢ(qᵢ, qⱼ) = qᵢ × [a − qᵢ − qⱼ − c]：对手产 qⱼ 越多，中括号里的市场价格和毛利就越低。", "n": "求自己的最优反应时对 qᵢ 求导，把对手的 qⱼ 看成常数——这就是「给定对手产量」的数学写法。", "id": "g17"}, {"p": "(?<![A-Za-z0-9])c\\s*1(?![A-Za-z0-9])", "pri": 68, "t": "c₁ · 企业 1 的边际成本", "b": "非对称成本模型里企业 1 每生产一件的成本。R₁ 反应函数相应变成 (a − c₁ − q₂)/2。", "ex": "a = 10, c₁ = 1, c₂ = 4 时，q₁* = 4、q₂* = 1。", "n": "成本更低的那家企业反应曲线更靠外，均衡产量也更高（多出的产量正好等于成本差 c₂ − c₁）。", "id": "g18"}, {"p": "(?<![A-Za-z0-9])c\\s*2(?![A-Za-z0-9])", "pri": 68, "t": "c₂ · 企业 2 的边际成本", "b": "非对称成本模型里企业 2 每生产一件的成本。", "ex": "c₂ 越高，R₂ 越往里缩；当 c₂ 大到一定程度（如 c₂ = 8, c₁ = 0.5），企业 2 会被挤出市场（q₂* = 0）。", "n": "互动 7 里把 c₂ 拉到 7 以上能看到「角点解」情形。", "id": "g19"}, {"p": "(?<![A-Za-z0-9])Q\\s*m(?![A-Za-z0-9])", "pri": 66, "t": "Q_m · 垄断总产量", "b": "假设两家合并成一家垄断企业（只选总产量 Q）时利润最大的总产量：Q_m = (a − c)/2。", "ex": "a = 10, c = 1 时 Q_m = 4.5，小于古诺两家合计的 6。", "n": "垄断者产得少、卖价高（P_m = 5.5），行业总利润最大（20.25）。", "id": "g20"}, {"p": "(?<![A-Za-z0-9])P\\s*m(?![A-Za-z0-9])", "pri": 65, "t": "P_m · 垄断价格", "b": "垄断者选择垄断产量 Q_m 后在市场上定出的价格：P_m = (a + c)/2。", "ex": "a = 10, c = 1 时 P_m = 5.5，比古诺价格 4 更高。", "n": "下标 m 来自 monopoly（垄断）。", "id": "g21"}, {"p": "(?<![A-Za-z0-9])q\\s*m(?![A-Za-z0-9])", "pri": 65, "t": "q_m · 垄断产量（单家企业视角）", "b": "这里指垄断者一家生产的总产量 q_m = (a − c)/2；如果两家合谋平分卡特尔，每家分到的约定产量是 q_m/2 = (a−c)/4 = 2.25。", "ex": "合谋各产 2.25 时，任何一家偷偷按反应函数产 3.375 就能多赚——这就是卡特尔守不住的原因。", "n": "区分 q_m（垄断总量 4.5）和卡特尔每家分摊量 q_m/2（2.25）。", "id": "g22"}, {"p": "(?<![A-Za-z0-9])Q(?![A-Za-z0-9*])", "pri": 60, "t": "Q · 市场总产量（两家之和）", "b": "整个市场的总供给量：Q = q₁ + q₂（企业 1 产量加企业 2 产量）。市场价格由它决定。", "ex": "两家各产 3 时 Q = 6；企业 1 偷偷多产 1 件变 4 件时，Q = 4 + 3 = 7。", "n": "大写 Q 是「全市场总量」，小写 q（带下标）是「某一家产量」——大小写约定别混淆。", "id": "g23"}, {"p": "(?<![A-Za-z0-9])P(?![A-Za-z0-9*])", "pri": 50, "t": "P · 市场价格", "b": "产品在成交时的统一卖价。在古诺模型里企业不直接选 P，P 由两家产量之和 Q 通过需求曲线决定：P = max(0, a − Q)。", "ex": "a = 10 时 Q = 6 → P = 4；Q = 12（超过容量 a）时 P = 0。", "n": "与利润公式里的 P − c 区分：P 是卖价，P − c 才是扣掉每件成本后剩下的毛利。", "id": "g24"}, {"p": "(?<![A-Za-z0-9])a(?![A-Za-z0-9])", "pri": 40, "t": "a · 需求截距（最高愿付价）", "b": "反需求函数 P = a − Q 在价格轴上的截距：当市场上一件货都没有（Q = 0）时，消费者愿意为第一件付出的最高价；同时 Q 达到 a 时价格跌到 0。", "ex": "a = 10 表示价格最高 10 元，产量达到 10 件以上就白送没人要。", "n": "a 是「价格量纲」的数，c 也是「价格量纲」的成本，两者相减 a − c 有意义。", "id": "g25"}, {"p": "(?<![A-Za-z0-9])c(?![A-Za-z0-9])", "pri": 40, "t": "c · 边际成本（每件的单位成本）", "b": "每多生产一件产品新增的成本。因为假设没有固定成本、规模报酬不变，所以总成本 = c × 产量，边际成本恒等于 c。", "ex": "c = 1 时每造 1 件花 1 元、造 100 件花 100 元；完全竞争时价格会被打到 P = c = 1。", "n": "必须满足 c &lt; a（成本低于最高愿付价），否则造一件亏一件，生意不存在。", "id": "g26"}]);
 
 </script>
 </body>

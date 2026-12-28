@@ -246,3 +246,33 @@ input.mx-num:focus { outline: 2px solid var(--blue); background: #fff; }
 .cmp-list li.ok { border-left-color: var(--green); background: #f0fdf4; }
 .cmp-list li.no { border-left-color: var(--red); background: #fef2f2; }
 .quiz-card { background: #fff; border: 1.5px solid #dbeafe; border-radius: 12px; padding: 14px 16px; margin-top: 10px; }
+
+/* 术语下划线与详情弹窗 */
+.gt { border-bottom: 1.5px dashed rgba(11,100,200,.6); cursor: help; border-radius: 3px; transition: background .15s, border-color .15s; }
+.gt:hover, .gt.gt-active { background: rgba(11,100,200,.13); border-bottom-color: #0b64c8; }
+.gt:focus { outline: none; background: rgba(11,100,200,.14); }
+.formula .gt { background: rgba(255,255,255,.55); }
+.formula .gt:hover, .formula .gt.gt-active { background: #dbeafe; }
+body.no-gt-underline .gt { border-bottom-color: transparent; }
+body.no-gt-underline .gt:hover { background: rgba(11,100,200,.09); }
+
+.gt-pop { position: fixed; z-index: 9999; width: 330px; max-width: calc(100vw - 20px); background: #ffffff; border: 1px solid #bfdbfe; border-radius: 12px; box-shadow: 0 10px 32px rgba(15,23,42,.18), 0 2px 8px rgba(15,23,42,.08); padding: 12px 14px; font-size: 13.5px; line-height: 1.68; color: #1f2937; }
+.gt-pop-inner { position: relative; z-index: 1; }
+.gt-pop-t { font-weight: 700; font-size: 14.5px; color: #0b4ea2; margin-bottom: 5px; padding-bottom: 5px; border-bottom: 1px solid #eff6ff; }
+.gt-pop-b { margin-bottom: 6px; }
+.gt-pop-b code, .gt-pop-n code { font-size: 12.5px; }
+.gt-pop-ex, .gt-pop-n { border-radius: 7px; padding: 6px 9px; margin-top: 6px; font-size: 13px; line-height: 1.6; }
+.gt-pop-ex { background: #f1f7ff; color: #1e3a5f; }
+.gt-pop-n { background: #fff8eb; color: #78350f; }
+.gt-pop-tag { display: inline-block; font-size: 10.5px; font-weight: 700; background: #0b64c8; color: #fff; padding: 0 5px; border-radius: 4px; margin-right: 6px; vertical-align: 1px; }
+.gt-pop-tag.n { background: #d97706; }
+.gt-pop-arrow { position: absolute; left: var(--gt-arrow-x, 50%); bottom: -7px; width: 13px; height: 13px; background: #fff; border-right: 1px solid #bfdbfe; border-bottom: 1px solid #bfdbfe; transform: translateX(-50%) rotate(45deg); }
+.gt-pop.below .gt-pop-arrow { bottom: auto; top: -7px; transform: translateX(-50%) rotate(225deg); }
+
+.gt-toggle { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 12.5px; color: var(--ink-soft); cursor: pointer; padding: 4px 0; user-select: none; }
+.gt-toggle input { accent-color: var(--blue); cursor: pointer; }
+
+@media print {
+  .gt { border-bottom: none !important; }
+  .gt-pop { display: none !important; }
+}

@@ -255,6 +255,36 @@ input.mx-num:focus { outline: 2px solid var(--blue); background: #fff; }
 .cmp-list li.no { border-left-color: var(--red); background: #fef2f2; }
 .quiz-card { background: #fff; border: 1.5px solid #dbeafe; border-radius: 12px; padding: 14px 16px; margin-top: 10px; }
 
+/* 术语下划线与详情弹窗 */
+.gt { border-bottom: 1.5px dashed rgba(11,100,200,.6); cursor: help; border-radius: 3px; transition: background .15s, border-color .15s; }
+.gt:hover, .gt.gt-active { background: rgba(11,100,200,.13); border-bottom-color: #0b64c8; }
+.gt:focus { outline: none; background: rgba(11,100,200,.14); }
+.formula .gt { background: rgba(255,255,255,.55); }
+.formula .gt:hover, .formula .gt.gt-active { background: #dbeafe; }
+body.no-gt-underline .gt { border-bottom-color: transparent; }
+body.no-gt-underline .gt:hover { background: rgba(11,100,200,.09); }
+
+.gt-pop { position: fixed; z-index: 9999; width: 330px; max-width: calc(100vw - 20px); background: #ffffff; border: 1px solid #bfdbfe; border-radius: 12px; box-shadow: 0 10px 32px rgba(15,23,42,.18), 0 2px 8px rgba(15,23,42,.08); padding: 12px 14px; font-size: 13.5px; line-height: 1.68; color: #1f2937; }
+.gt-pop-inner { position: relative; z-index: 1; }
+.gt-pop-t { font-weight: 700; font-size: 14.5px; color: #0b4ea2; margin-bottom: 5px; padding-bottom: 5px; border-bottom: 1px solid #eff6ff; }
+.gt-pop-b { margin-bottom: 6px; }
+.gt-pop-b code, .gt-pop-n code { font-size: 12.5px; }
+.gt-pop-ex, .gt-pop-n { border-radius: 7px; padding: 6px 9px; margin-top: 6px; font-size: 13px; line-height: 1.6; }
+.gt-pop-ex { background: #f1f7ff; color: #1e3a5f; }
+.gt-pop-n { background: #fff8eb; color: #78350f; }
+.gt-pop-tag { display: inline-block; font-size: 10.5px; font-weight: 700; background: #0b64c8; color: #fff; padding: 0 5px; border-radius: 4px; margin-right: 6px; vertical-align: 1px; }
+.gt-pop-tag.n { background: #d97706; }
+.gt-pop-arrow { position: absolute; left: var(--gt-arrow-x, 50%); bottom: -7px; width: 13px; height: 13px; background: #fff; border-right: 1px solid #bfdbfe; border-bottom: 1px solid #bfdbfe; transform: translateX(-50%) rotate(45deg); }
+.gt-pop.below .gt-pop-arrow { bottom: auto; top: -7px; transform: translateX(-50%) rotate(225deg); }
+
+.gt-toggle { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 12.5px; color: var(--ink-soft); cursor: pointer; padding: 4px 0; user-select: none; }
+.gt-toggle input { accent-color: var(--blue); cursor: pointer; }
+
+@media print {
+  .gt { border-bottom: none !important; }
+  .gt-pop { display: none !important; }
+}
+
 </style>
 </head>
 <body>
@@ -276,6 +306,7 @@ input.mx-num:focus { outline: 2px solid var(--blue); background: #fff; }
       <a href="#sec-08">八、下一课预告</a>
     </nav>
     <div class="side-actions">
+      <label class="gt-toggle"><input type="checkbox" id="gtToggle" checked> 悬停显示术语解释</label>
       <button type="button" class="side-btn" id="printBtn">打印 / 导出 PDF</button>
       <a class="side-btn ghost" href="../src/lesson-01-normal-form.md">查看源 Markdown</a>
     </div>
@@ -1252,6 +1283,208 @@ initDominant();
 initElimLab();
 initChrome();
 })();
+
+
+function initGlossary(entries) {
+  if (!entries || !entries.length) return;
+  const byId = {};
+  entries.forEach((e) => { byId[e.id] = e; });
+
+  // 1. 浮层节点挂在 body 下，避免被卡片/滚动框 overflow 裁切
+  const pop = document.createElement("div");
+  pop.className = "gt-pop";
+  pop.setAttribute("role", "tooltip");
+  pop.innerHTML = '<div class="gt-pop-arrow"></div><div class="gt-pop-inner"></div>';
+  pop.style.display = "none";
+  document.body.appendChild(pop);
+  const inner = pop.querySelector(".gt-pop-inner");
+
+  let activeSpan = null, hideTimer = null, showTimer = null, pinned = false;
+
+  function clearTimers() { clearTimeout(hideTimer); clearTimeout(showTimer); }
+
+  function fillPop(e) {
+    let h = `<div class="gt-pop-t">${e.t}</div><div class="gt-pop-b">${e.b}</div>`;
+    if (e.ex) h += `<div class="gt-pop-ex"><span class="gt-pop-tag">代入数字</span>${e.ex}</div>`;
+    if (e.n) h += `<div class="gt-pop-n"><span class="gt-pop-tag n">注意</span>${e.n}</div>`;
+    inner.innerHTML = h;
+  }
+
+  function positionPop() {
+    if (!activeSpan) return;
+    const r = activeSpan.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > window.innerHeight) { hidePop(true); return; }
+    pop.style.visibility = "hidden";
+    pop.style.display = "block";
+    const pw = pop.offsetWidth, ph = pop.offsetHeight;
+    let top = r.top - ph - 10, below = false;
+    if (top < 8) { top = r.bottom + 10; below = true; }
+    if (top + ph > window.innerHeight - 8) {
+      // 上下都不够时贴上方屏幕内可放的位置
+      top = Math.max(8, Math.min(window.innerHeight - ph - 8, below ? r.top - ph - 10 : r.bottom + 10));
+      below = top >= r.bottom;
+    }
+    let left = r.left + r.width / 2 - pw / 2;
+    left = Math.max(8, Math.min(window.innerWidth - pw - 8, left));
+    pop.style.left = Math.round(left) + "px";
+    pop.style.top = Math.round(top) + "px";
+    pop.classList.toggle("below", below);
+    pop.style.visibility = "visible";
+    const arrowX = Math.max(16, Math.min(pw - 16, r.left + r.width / 2 - left));
+    pop.style.setProperty("--gt-arrow-x", Math.round(arrowX) + "px");
+  }
+
+  function showPop(span) {
+    clearTimers();
+    const key = span.getAttribute("data-gt");
+    const e = byId[key];
+    if (!e) return;
+    if (activeSpan && activeSpan !== span) activeSpan.classList.remove("gt-active");
+    activeSpan = span;
+    span.classList.add("gt-active");
+    fillPop(e);
+    positionPop();
+  }
+
+  function hidePop(force) {
+    clearTimers();
+    if (pinned && !force) return;
+    if (activeSpan) activeSpan.classList.remove("gt-active");
+    pop.style.display = "none";
+    activeSpan = null;
+    pinned = false;
+  }
+
+  function scheduleHide() {
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(() => hidePop(false), 220);
+  }
+
+  pop.addEventListener("mouseenter", clearTimers);
+  pop.addEventListener("mouseleave", scheduleHide);
+  window.addEventListener("scroll", () => { if (activeSpan) positionPop(); }, { passive: true, capture: true });
+  window.addEventListener("resize", () => { if (activeSpan) positionPop(); });
+  document.addEventListener("keydown", (ev) => { if (ev.key === "Escape") hidePop(true); });
+  document.addEventListener("click", (ev) => {
+    if (!activeSpan) return;
+    if (ev.target.closest(".gt-pop")) return;
+    if (ev.target.closest(".gt") === activeSpan) return;
+    hidePop(true);
+  });
+
+  // 2. 收集每个文本块内所有不重叠的术语区间（用 Range 从右往左包裹，跨 <sub> 也能包）
+  const entriesCompiled = entries.map((e) => ({ ...e, rx: new RegExp(e.p, "g") })).sort((a, b) => b.pri - a.pri);
+  let count = 0;
+
+  function wrapInBlock(block) {
+    const walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT, {
+      acceptNode(n) {
+        if (!n.nodeValue || !n.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+        const p = n.parentElement;
+        if (!p) return NodeFilter.FILTER_REJECT;
+        if (p.closest("code, a, script, style, .gt")) return NodeFilter.FILTER_REJECT;
+        if (p.closest("p, li, blockquote, .formula") !== block) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    const nodes = [];
+    let nd;
+    while ((nd = walker.nextNode())) nodes.push(nd);
+    if (!nodes.length) return;
+
+    let plain = "";
+    const startMap = []; // 每个纯文本下标对应的 {node, offset}
+    for (const t of nodes) {
+      const v = t.nodeValue;
+      for (let i = 0; i < v.length; i++) startMap.push({ node: t, offset: i });
+      plain += v;
+    }
+
+    const taken = []; // [start, end)
+    const ranges = [];
+    for (const ent of entriesCompiled) {
+      ent.rx.lastIndex = 0;
+      let m;
+      while ((m = ent.rx.exec(plain)) !== null) {
+        const s = m.index, e2 = m.index + m[0].length;
+        if (e2 === s) { ent.rx.lastIndex++; continue; }
+        const overlap = taken.some(([ts, te]) => s < te && e2 > ts);
+        if (overlap) continue;
+        taken.push([s, e2]);
+        ranges.push({ s, e: e2, ent });
+      }
+    }
+    ranges.sort((a, b) => b.s - a.s); // 从右往左处理，前面文本节点引用不受影响
+
+    for (const r of ranges) {
+      try {
+        const st = startMap[r.s], en = startMap[r.e - 1];
+        if (!st || !en) continue;
+        const range = document.createRange();
+        range.setStart(st.node, st.offset);
+        range.setEnd(en.node, en.offset + 1);
+        const span = document.createElement("span");
+        span.className = "gt";
+        span.tabIndex = 0;
+        span.setAttribute("data-gt", r.ent.id);
+        const frag = range.extractContents();
+        span.appendChild(frag);
+        range.insertNode(span);
+
+        span.addEventListener("mouseenter", () => { if (window.matchMedia("(hover: hover)").matches) { clearTimers(); showTimer = setTimeout(() => showPop(span), 110); } });
+        span.addEventListener("mouseleave", () => { clearTimeout(showTimer); scheduleHide(); });
+        span.addEventListener("focus", () => showPop(span));
+        span.addEventListener("blur", () => { if (!pinned) scheduleHide(); });
+        span.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          if (pinned && activeSpan === span) { hidePop(true); }
+          else { showPop(span); pinned = true; }
+        });
+        span.addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); span.click(); } });
+        count++;
+      } catch (err) { /* 单个跨节点异常不影响其他术语 */ }
+    }
+  }
+
+  const seen = new Set();
+  document.querySelectorAll(".lesson-sec").forEach((sec) => {
+    sec.querySelectorAll("p, li, blockquote, .formula").forEach((el) => {
+      if (el.closest(".widget") || el.closest("code, script, style")) return;
+      if (seen.has(el)) return;
+      seen.add(el);
+      wrapInBlock(el);
+    });
+  });
+
+  // 3. 顶部图例提示 + 侧栏开关（记忆用户偏好）
+  const guide = document.querySelector(".hero-guide");
+  if (guide) {
+    const d = document.createElement("div");
+    d.style.cssText = "margin-top:6px;font-size:12.5px;opacity:.95";
+    d.textContent = "小提示：正文中带蓝色虚线下划线的变量/函数（共 " + count + " 处），鼠标悬停（手机点一下）即可查看解释。";
+    guide.appendChild(d);
+  }
+  const toggle = document.getElementById("gtToggle");
+  const PREF_KEY = "gt-pref-underline";
+  let enabled = true;
+  try { enabled = localStorage.getItem(PREF_KEY) !== "off"; } catch (e) {}
+  function applyPref() {
+    document.body.classList.toggle("no-gt-underline", !enabled);
+    if (!enabled) hidePop(true);
+  }
+  if (toggle) {
+    toggle.checked = enabled;
+    applyPref();
+    toggle.addEventListener("change", () => {
+      enabled = toggle.checked;
+      try { localStorage.setItem(PREF_KEY, enabled ? "on" : "off"); } catch (e) {}
+      applyPref();
+    });
+  }
+  window.__gtDebug = { count, pop, hide: () => hidePop(true) };
+}
+
+initGlossary([{"p": "严格占优(战略)?", "pri": 90, "t": "严格占优战略（Strictly Dominant）", "b": "不管对方选哪个战略，选它带来的收益都比选另一个严格更高。一旦存在，理性玩家不需要猜对方怎么做，直接选它就行。", "ex": "囚徒困境里甲选「招供」：乙沉默时 0 &gt; −1，乙招供时 −5 &gt; −10，两列都更高。", "n": "注意是「不管对方做什么都更好」，不是只在某一列更好。", "id": "g0"}, {"p": "严格劣(战略)?", "pri": 85, "t": "严格劣战略（Strictly Dominated）", "b": "存在另一个战略，在对方所有可能的选择下都比它严格好。理性的玩家绝不会选严格劣战略，所以第一步就可以删掉它。", "ex": "演示矩阵中 C 列在 U、M、D 三行的收益 1、4、6 全部小于 R 列的 2、6、8，所以 C 严格劣于 R。", "n": "铁律：每一格都更差才算劣；只要有一格更好或打平（相等），都不算严格劣。", "id": "g1"}, {"p": "重复剔除", "pri": 80, "t": "重复剔除（严格劣战略）", "b": "先删掉当前能确定的严格劣战略，让收益矩阵变小；在缩小后的矩阵里重新检查，原来不劣的战略可能变得严格劣了，于是一轮一轮删下去。", "ex": "演示矩阵删 C 列后，U 在两列都优于 M 和 D，于是继续删 M、D，最后剩 (U, L)。", "n": "前提链条：理性，且相信对方也理性，且相信对方也相信……（共同知识）。", "id": "g2"}, {"p": "(?<![A-Za-z0-9])P1(?![A-Za-z0-9])", "pri": 70, "t": "P1（Player 1） · 行玩家（甲）", "b": "在收益矩阵里负责「选行」的玩家。读格子里的收益时，看<b>第一个数（左数）</b>。", "ex": "格子写 4 / 3 时，如果 P1 对应甲，甲拿到的是 4，不是 3。", "n": "口诀：选行的人看左数，选列的人看右数。", "id": "g3"}, {"p": "(?<![A-Za-z0-9])P2(?![A-Za-z0-9])", "pri": 70, "t": "P2（Player 2） · 列玩家（乙）", "b": "在收益矩阵里负责「选列」的玩家。读格子里的收益时，看<b>第二个数（右数）</b>。", "ex": "比较哪一列严格劣时，要拿右数逐行比大小。", "n": "用「遮住法」：替 P2 做决定时，把每格左数遮住，只看右数。", "id": "g4"}, {"p": "\\(\\s*U\\s*,\\s*L\\s*\\)", "pri": 65, "t": "(U, L) · 战略组合与结果", "b": "括号里写「一个战略组合」：甲选 U，乙选 L。因为逗号顺序固定（甲在前、乙在后），所以 (U, L) 和 (L, U) 不是一回事。", "ex": "在演示矩阵里，(U, L) 对应第一行第一列，收益为 4 / 3（甲得 4、乙得 3）。", "n": "注意区分：(U, L) 是双方选了什么战略；4 / 3 是选完之后的收益。", "id": "g5"}]);
 
 </script>
 </body>

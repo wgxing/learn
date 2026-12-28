@@ -12,6 +12,10 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts" / "lesson5"))
+import json
+from glossary_data import GLOSSARIES
+from glossary_js import GLOSSARY_JS
+
 from widgets import WIDGETS  # noqa: E402
 
 SRC = ROOT / "src" / "lesson-05-cournot.md"
@@ -264,6 +268,7 @@ def main():
     shell = (TPL_DIR / "shell.html").read_text(encoding="utf-8")
     css = (TPL_DIR / "style.css").read_text(encoding="utf-8")
     js = (TPL_DIR / "lesson5.js").read_text(encoding="utf-8")
+    js += "\n" + GLOSSARY_JS + "\ninitGlossary(" + json.dumps(GLOSSARIES["lesson5"], ensure_ascii=False) + ");\n"
     page = (
         shell.replace("{{TITLE}}", "第 5 课：古诺的双头垄断模型（交互版）")
         .replace("{{CSS}}", css)

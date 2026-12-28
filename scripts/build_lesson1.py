@@ -10,6 +10,9 @@ sys.path.insert(0, str(ROOT / "scripts" / "lesson1"))
 
 from common_md import md_to_html, build_checklist, split_sections, render_shell, inline  # noqa: E402
 from common_js import BASE_JS  # noqa: E402
+import json
+from glossary_data import GLOSSARIES
+from glossary_js import GLOSSARY_JS
 from widgets_l1 import WIDGETS  # noqa: E402
 
 SEC_IDS = [
@@ -71,6 +74,7 @@ initChrome();
             '<a class="pager-item" href="#sec-08">下一课预告：纳什均衡 →</a>',
         ],
     }
+    js += "\n" + GLOSSARY_JS + "\ninitGlossary(" + json.dumps(GLOSSARIES["lesson1"], ensure_ascii=False) + ");\n"
     render_shell(ROOT, "第 1 课：标准式与重复剔除劣战略（交互版）", toc_items, content, hero, "gt-lesson1-checklist", js)
 
 

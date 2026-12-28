@@ -10,6 +10,9 @@ sys.path.insert(0, str(ROOT / "scripts" / "lesson4"))
 
 from common_md import md_to_html, build_checklist, split_sections, render_shell, inline  # noqa: E402
 from common_js import BASE_JS  # noqa: E402
+import json
+from glossary_data import GLOSSARIES
+from glossary_js import GLOSSARY_JS
 from widgets_l4 import WIDGETS  # noqa: E402
 
 SEC_IDS = [
@@ -99,6 +102,7 @@ initChrome();
             '<a class="pager-item" href="lesson-05-cournot.html">下一课已上线：第 5 课 古诺模型 →</a>',
         ],
     }
+    js += "\n" + GLOSSARY_JS + "\ninitGlossary(" + json.dumps(GLOSSARIES["lesson4"], ensure_ascii=False) + ");\n"
     render_shell(ROOT, "第 4 课：均衡的存在性（交互版）", toc_items, content, hero, "gt-lesson4-checklist", js)
 
 
